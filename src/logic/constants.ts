@@ -13,6 +13,8 @@ export const PLAYER = {
   jumpSpeed: 4.2,
   gravity: 20,
   maxFallSpeed: 20,
+  /** Tallest ledge climbed without jumping (stairs rise 0.25 m). Beds and benches are taller. */
+  stepHeight: 0.3,
   /** Keeps the view from flipping over the poles. */
   maxPitch: Math.PI / 2 - 0.01,
 } as const;

@@ -4,7 +4,7 @@ Guia para o Claude (e para humanos) trabalharem neste repositório. Leia antes d
 
 ## O jogo
 
-- **Gênero:** RPG de fantasia **narrativo**, em **primeira pessoa**, focado em exploração e leitura do ambiente (inspecionar objetos, portas, pistas). Sem combate por enquanto.
+- **Gênero:** RPG **narrativo** de **alta fantasia medieval**, em **primeira pessoa**, focado em exploração e leitura do ambiente (inspecionar objetos, portas, pistas). Sem combate por enquanto.
 - **Idioma do jogo:** **inglês**. Todo texto visto pelo jogador (prompts, descrições, menus, nomes) é escrito em inglês. Código, identificadores e comentários também em inglês. Este arquivo é em português.
 - **Controles:** **teclado e mouse** (pointer lock). Não há suporte a gamepad nem touch — não adicione sem pedido.
 
@@ -17,11 +17,20 @@ Guia para o Claude (e para humanos) trabalharem neste repositório. Leia antes d
 | Espaço | Pular |
 | Esc | Pausar (solta o mouse) |
 
-- **Cenário atual (e único, por enquanto):** a taverna **The Crooked Lantern**, segundo andar:
-  1. **Quarto do jogador (Room II)** — cama, baú, guarda-roupa, lavatório, mesa com vela e carta, janela com luar.
-  2. **Porta** do quarto, que abre para dentro e leva ao **corredor do segundo andar** — portas trancadas dos quartos I, III e IV, quadro de avisos, pintura, vaso de lavanda e o topo da escada.
-  - A escada para o salão (térreo) é **visível mas bloqueada** por um collider invisível (`blockers`). **Não crie o térreo nem outros cenários** até ser pedido.
+- **Cenário atual (e único, por enquanto):** a taverna **The Crooked Lantern**, um nível contínuo de dois andares:
+  1. **Andar de cima** — o **quarto do jogador (Stag room**, porta pintada com um cervo): cama, baú de viagem, arca de roupa de cama, cabideiro com capa, bacia e jarro num banquinho, mesa com vela e carta, janela com as duas luas. A **porta** abre para dentro e leva ao **corredor**: portas trancadas dos quartos Boar, Owl e Swan (placas pintadas, não números), regras da casa, tapeçaria, vaso de lavanda e a escada.
+  2. **Escada** — desce ao longo da parede norte (12 degraus de 25 cm), aberta para o salão do lado sul, com corrimão e um `blocker` invisível.
+  3. **Térreo: o salão** — lareira com salamandra e crânio de wyvern, mesas de cavalete com bancos, dois candelabros de roda, balcão com a lanterna torta (com um fogo-fátuo dentro), garrafas, barris, alçapão do porão, quadro de avisos, janelas com venezianas, porta da rua (barrada) e porta da cozinha (trancada).
+  - **Não crie a rua, a cozinha, o porão, os outros quartos nem outros cenários** até ser pedido — por isso essas portas estão trancadas.
 - Os textos narrativos atuais são **placeholders** do começo da história; podem ser reescritos à vontade (os IDs não).
+
+### Cenário e tom
+
+- **Alta fantasia medieval.** Magia, raças (elfos, anões...) e criaturas (wyverns, grifos, salamandras, fogos-fátuos) existem e são parte do cotidiano — uma taverna guarda uma salamandra na lareira "para dar sorte".
+- Nível tecnológico da **Baixa Idade Média**: velas, lanternas, lareiras, madeira, ferro, estanho, pergaminho, venezianas. **Evite anacronismos**: nada de guarda-roupa com cabides, lavatório com encanamento, quadros a óleo emoldurados, tapetes persas, quartos numerados, relógios, vidro em toda janela.
+- O céu tem **duas luas** (uma grande e prateada, uma pequena e avermelhada) — mantenha consistente em textos e texturas.
+- Nomes e lugares são **originais**: não use nomes, personagens nem lugares de franquias existentes.
+- Tom dos textos: narrativo, frases curtas, um toque de humor seco; mistério sobre o que aconteceu na taverna esta noite.
 
 ## Stack e comandos
 
@@ -59,9 +68,15 @@ src/
   app/Game.ts        raiz de composição + loop (tick fixo + interpolação)
   data/              DADOS puros (sem three, sem DOM)
     schema.ts          contrato compartilhado: LevelDefinition, SolidDef, DoorDef, InspectableDef...
-    prefabs.ts         construtores de móveis (bed, chest, table...) e helpers part/slab/place/tag
-    levels/            definição dos níveis (geometria, portas, interagíveis, luzes)
-    inspectables/      textos dos objetos inspecionáveis, por ID
+    prefabs.ts         construtores de móveis (bed, chest, trestleTable, keg, candleWheel...) e helpers part/slab/place/tag
+    levelBuilder.ts    buildLevel(): junta seções (LevelSection) num LevelDefinition
+    levels/tavern/     o nível da taverna, em seções:
+      dimensions.ts      cotas compartilhadas (pisos, tetos, escada, limites do prédio)
+      upstairs.ts        quarto do jogador + corredor
+      stairs.ts          escada entre os andares
+      groundFloor.ts     salão (térreo)
+      index.ts           `tavern`: cabeçalho (spawn, fundo), luz global e as seções
+    inspectables/      textos dos objetos inspecionáveis, por ID (tavernUpstairs.ts, tavernGroundFloor.ts; tavern.ts junta os dois)
   logic/             SIMULAÇÃO pura (sem three, sem DOM, determinística, testável em Node)
     constants.ts       tick, medidas e velocidades do jogador, alcance de interação
     input.ts           TickInput: a entrada já traduzida (sem eventos DOM)
@@ -103,7 +118,7 @@ Como é garantido:
 1. `InputController` acumula teclas/mouse. Pressionamentos (E, Espaço) ficam "travados" até um tick consumi-los — nunca se perdem nem contam duas vezes.
 2. `Game` aplica o **olhar do mouse uma vez por frame** (`world.look`, em radianos; sensibilidade em `app/Game.ts`).
 3. A lógica avança em **ticks fixos de 1/60 s** (`world.step(TICK_SECONDS, input)`): portas → jogador (física) → interação.
-4. `GameRenderer.render(alpha)` interpola posição do jogador e ângulo das portas entre o tick anterior e o atual, atualiza destaque e chamas, e desenha.
+4. `GameRenderer.render(alpha)` interpola posição do jogador e ângulo das portas entre o tick anterior e o atual, suaviza a altura da câmera nos degraus (só visual), atualiza destaque e chamas, e desenha.
 5. A UI reage a **eventos** da lógica (`targetChanged`, `inspectionOpened`, `inspectionClosed`, `doorStateChanged`). A lógica nunca chama a UI.
 
 Pausado (sem pointer lock) a lógica não avança; a renderização continua.
@@ -120,6 +135,8 @@ Pausado (sem pointer lock) a lógica não avança; a renderização continua.
 
 - Tudo que colide é **AABB (caixa alinhada aos eixos)**. Não há rotação livre em colliders; prefabs só giram em **quartos de volta** (`place(parts, at, turns)`).
 - Movimento cinemático, resolvido **eixo a eixo (Y, X, Z)** com sub-passos de no máximo 0,1 m (evita atravessar paredes finas).
+- **Degraus:** no chão, o jogador sobe automaticamente obstáculos de até `PLAYER.stepHeight` (0,3 m) — *step-up* em `PhysicsWorld.moveBody(..., { stepHeight })` — e, ao descer, "gruda" no degrau de baixo (*snap-down* em `Player`) em vez de cair. No ar não há step-up. Escadas são só caixas em degraus (espelho ≤ 0,3 m); não há rampas.
+- O salto de 25 cm por tick ao subir/descer degraus é suavizado **só na câmera** (`GameRenderer.smoothSteps`); a física continua exata.
 - Tipos de collider (`ColliderKind`): `structure` (paredes, piso — bloqueiam o raio de interação), `inspectable` (móveis com ID — não escondem a si mesmos), `blocker` (invisíveis, não bloqueiam o raio), `door`.
 - Visual ≠ colisão quando necessário: `collide: false` para decoração (tapete, molduras, chamas). Para bloquear sem desenhar, use `blockers`.
 - Portas: só colidem **totalmente fechadas ou totalmente abertas** (painel alinhado aos eixos); durante o giro são intangíveis. Uma porta **se recusa a girar** se o destino do painel ocupar o espaço do jogador.
@@ -147,17 +164,17 @@ Regex: `^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$` (`INSPECTABLE_ID_PATTERN`).
 | Mira e interação | `logic/interaction/InteractionSystem.ts` (raio dos olhos, alcance 2,2 m, paredes bloqueiam) |
 | Destaque visual | `render/LevelView.ts` (`meshesOf(id)`; cada mesh inspecionável tem material próprio) |
 
-`text` aparece na primeira inspeção; `repeatText` (opcional) nas seguintes. Se `bounds` for omitido, o volume de interação é a união dos sólidos marcados com o ID, inflada em 4 cm. Use `bounds` explícito para objetos pequenos/finos ou sem geometria própria (ex.: a escada, a janela).
+`text` aparece na primeira inspeção; `repeatText` (opcional) nas seguintes. Se `bounds` for omitido, o volume de interação é a união dos sólidos marcados com o ID, inflada em 4 cm. Use `bounds` explícito para objetos pequenos/finos ou sem geometria própria (ex.: a escada, a janela, o alçapão) e para objetos grandes que têm outros objetos em cima (ex.: o balcão — senão o volume dele engole a caneca).
 
 ### Validação
 
-`GameWorld` roda `validateLevel()` ao carregar e **lança `LevelValidationError`** se: um ID colocado não existe no registro; um ID é colocado duas vezes; um sólido marcado aponta para um ID que não está em `interactables`; um interagível sem `bounds` não tem sólido marcado; um ângulo de porta não é múltiplo de π/2. O teste `tests/tavernUpstairs.test.ts` também exige que **todo texto do conteúdo seja usado exatamente uma vez** no nível.
+`GameWorld` roda `validateLevel()` ao carregar e **lança `LevelValidationError`** se: um ID colocado não existe no registro; um ID é colocado duas vezes; um sólido marcado aponta para um ID que não está em `interactables` nem em `doors` (marcar peças com o ID de uma porta é permitido — ex.: a tranca de carvalho da porta da rua); um interagível sem `bounds` não tem sólido marcado; um ângulo de porta não é múltiplo de π/2; um sólido com `rotation` colide; `axis` é usado fora de cilindro/cone. O teste `tests/tavern.test.ts` também exige que **todo `InspectableDef` do conteúdo seja colocado exatamente uma vez** no nível, e que cada objeto do térreo seja mirável de um ponto válido.
 
 ### Receita: adicionar um objeto inspecionável
 
 1. Escolha um ID novo (`tavern_room.mirror`).
-2. Adicione o `InspectableDef` em `src/data/inspectables/tavernUpstairs.ts` (texto em inglês).
-3. No nível, adicione a geometria marcada: `...tag('tavern_room.mirror', [part(...), ...])` ou `...place(prefab(), at, turns, 'tavern_room.mirror')`.
+2. Adicione o `InspectableDef` em `src/data/inspectables/tavernUpstairs.ts` ou `tavernGroundFloor.ts`, conforme o andar (texto em inglês).
+3. Na seção do nível (`levels/tavern/upstairs.ts`, `groundFloor.ts`...), adicione a geometria marcada: `...tag('tavern_room.mirror', [part(...), ...])` ou `...place(prefab(), at, turns, 'tavern_room.mirror')`.
 4. Adicione `{ id: 'tavern_room.mirror' }` (ou com `bounds`) em `interactables`.
 5. `npm run check`. Se possível, adicione um teste mirando no objeto (veja `lookAt` em `tests/helpers.ts`).
 
@@ -166,16 +183,22 @@ Para uma porta: adicione um `DoorDef` em `doors` (o `id` também precisa de `Ins
 ## Níveis e conteúdo
 
 - Um nível é **só dados** (`LevelDefinition`): `solids` (visual + colisão), `blockers`, `doors`, `interactables`, `lights`, `spawn`, `background`.
+- Níveis grandes são montados por **seções** (`LevelSection`, um arquivo por área) com `buildLevel(header, sections)`. Cotas compartilhadas entre seções (alturas dos pisos, escada) ficam em `dimensions.ts` — não repita números.
 - Use os helpers de `prefabs.ts`: `slab(min, max)` para paredes/pisos, `part(center, size)` para peças, `place()` para posicionar prefabs, `tag()` para marcar peças avulsas.
+- Formas: `box` (padrão), `cylinder`, `cone`, `sphere`. `axis: 'x' | 'z'` deita cilindros/cones (barris, toras); `size` continua sendo a caixa no mundo. `rotation` (radianos, ordem Y-X-Z) é **só visual** e exige `collide: false` (corrimão inclinado, chifres, a lanterna torta).
+- Andares: o piso de cima (y ∈ [−0,3, 0]) é o teto do térreo; o térreo fica em `GROUND.floor` (−3,25).
 - Paredes sobem até dentro da laje do teto (`W = H + 0.2`) para não vazar luz na emenda.
 - Materiais são chaves (`MaterialKey` em `schema.ts`); para criar um novo, adicione a chave no schema **e** a entrada em `render/materials.ts`.
 - Luzes são dados visuais (a lógica ignora). `flicker: true` faz a cintilação de vela/tocha no render. A sombra da luz direcional (luar) é ajustada automaticamente aos limites do nível.
-- O mapa ASCII no topo de `levels/tavernUpstairs.ts` deve ser atualizado quando o layout mudar.
+- **Luz atravessa pisos e paredes** se a luz não projetar sombra. Uma luz forte embaixo de um cômodo construído (ex.: candelabros e lareira do salão, sob o quarto e o corredor) precisa de `castShadow: true`; luzes fracas e de alcance curto, ou sob áreas não construídas, podem ficar sem sombra.
+- Sombras são **estáticas**: cada mapa é desenhado uma vez e só é redesenhado enquanto uma porta gira ao alcance da luz (`LevelView.refreshShadowsNear`). Peças minúsculas (< 12 cm) não projetam sombra; velas e correntes também não (ao lado da luz, fariam sombras gigantes) — use `castShadow: false` em peças que ficam junto de uma luz.
+- Seja comedido com luzes pontuais: cada uma pesa em todo o shader. Hoje são 11 (5 com sombra).
+- O mapa ASCII no topo de cada seção (`upstairs.ts`, `groundFloor.ts`) deve ser atualizado quando o layout mudar.
 
 ## Testes e verificação
 
 - `npm run check` precisa passar antes de qualquer commit.
-- A lógica é testada **sem navegador** (Vitest, ambiente `node`): física, portas, registro de IDs, validação e um teste de integração que anda do quarto até o corredor e é parado no topo da escada.
+- A lógica é testada **sem navegador** (Vitest, ambiente `node`): física (incluindo degraus), portas, registro de IDs, validação e um teste de integração que anda do quarto ao corredor, desce a escada até o salão e sobe de volta, além de mirar em cada objeto do térreo.
 - Toda mudança em lógica/colisão/interação deve vir com teste em `tests/`. Use `run(world, segundos, input)` e `lookAt(world, ponto)` de `tests/helpers.ts`.
 - Mudanças visuais: rode `npm run dev` e confira no navegador (ou screenshot com Playwright usando `window.game` para posicionar a câmera).
 
@@ -190,4 +213,5 @@ Para uma porta: adicione um `DoorDef` em `doors` (o `id` também precisa de `Ins
 - ❌ Não mude estado da simulação a partir de `render/` ou `ui/`.
 - ❌ Não use `Math.random()` na lógica (quebra o determinismo); se precisar, injete um PRNG com seed.
 - ❌ Não renomeie IDs de inspecionáveis existentes.
-- ❌ Não adicione cenários além do 2º andar da taverna sem pedido explícito.
+- ❌ Não adicione cenários além dos dois andares da taverna sem pedido explícito (rua, cozinha, porão e os outros quartos continuam fechados).
+- ❌ Não use anacronismos nem nomes de franquias existentes (veja "Cenário e tom").

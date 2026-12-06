@@ -30,6 +30,14 @@ export interface MoveResult {
   landed: boolean;
 }
 
+export interface MoveOptions {
+  /**
+   * When > 0, a horizontal move blocked by an obstacle at most this tall is
+   * retried on top of it (stairs, thresholds). Only pass it for grounded bodies.
+   */
+  stepHeight?: number;
+}
+
 export interface RayHit {
   distance: number;
   collider: Collider;
@@ -77,27 +85,65 @@ export class PhysicsWorld {
    * Moves a body by `delta`, one axis at a time (Y, then X, then Z), clamping
    * it against colliders. Mutates `body.position`.
    */
-  moveBody(body: Body, delta: Vec3): MoveResult {
+  moveBody(body: Body, delta: Vec3, options: MoveOptions = {}): MoveResult {
     const result: MoveResult = { blockedX: false, blockedY: false, blockedZ: false, landed: false };
     const largest = Math.max(Math.abs(delta.x), Math.abs(delta.y), Math.abs(delta.z));
     const steps = Math.max(1, Math.ceil(largest / MAX_SUBSTEP));
     const colliders = [...this.colliders()];
+    const stepHeight = options.stepHeight ?? 0;
 
     for (let i = 0; i < steps; i++) {
       for (const axis of ['y', 'x', 'z'] as const) {
         const d = delta[axis] / steps;
         if (d === 0) continue;
-        if (this.moveAxis(body, axis, d, colliders)) {
-          if (axis === 'x') result.blockedX = true;
-          if (axis === 'z') result.blockedZ = true;
-          if (axis === 'y') {
+        if (axis === 'y') {
+          if (this.moveAxis(body, 'y', d, colliders)) {
             result.blockedY = true;
             if (d < 0) result.landed = true;
           }
+          continue;
         }
+        const start = { ...body.position };
+        if (!this.moveAxis(body, axis, d, colliders)) continue;
+        if (stepHeight > 0 && this.stepUp(body, axis, d, start, stepHeight, colliders)) {
+          result.landed = true;
+          continue;
+        }
+        if (axis === 'x') result.blockedX = true;
+        else result.blockedZ = true;
       }
     }
     return result;
+  }
+
+  /**
+   * Retries a blocked horizontal move `stepHeight` higher, then settles back
+   * down onto whatever is underneath. Restores the blocked position and
+   * returns false when the obstacle is too tall or there is no headroom.
+   */
+  private stepUp(
+    body: Body,
+    axis: 'x' | 'z',
+    d: number,
+    start: Vec3,
+    stepHeight: number,
+    colliders: readonly Collider[],
+  ): boolean {
+    const blocked = { ...body.position };
+    body.position.x = start.x;
+    body.position.y = start.y;
+    body.position.z = start.z;
+
+    const raised = !this.moveAxis(body, 'y', stepHeight, colliders);
+    const moved = raised && !this.moveAxis(body, axis, d, colliders);
+    if (!moved) {
+      body.position.x = blocked.x;
+      body.position.y = blocked.y;
+      body.position.z = blocked.z;
+      return false;
+    }
+    this.moveAxis(body, 'y', -stepHeight, colliders);
+    return true;
   }
 
   /** Nearest collider hit by a ray, among those accepted by `filter`. */

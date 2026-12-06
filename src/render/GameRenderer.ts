@@ -2,6 +2,10 @@ import * as THREE from 'three';
 import type { WorldView } from '../logic/world/GameWorld';
 import { LevelView } from './LevelView';
 
+/** How fast (1/s) the camera catches up after a step, and the largest hop it smooths. */
+const STEP_SMOOTHING_RATE = 14;
+const STEP_SMOOTHING_MAX = 0.6;
+
 /**
  * Owns the WebGL renderer, the scene and the first-person camera. Each frame
  * it copies (interpolated) logic state into three.js objects and draws.
@@ -13,6 +17,10 @@ export class GameRenderer {
   readonly camera = new THREE.PerspectiveCamera(70, 1, 0.05, 100);
   private readonly levelView: LevelView;
   private readonly eye = new THREE.Vector3();
+  /** Camera height offset that eases out the instant hops of walking up or down steps. */
+  private stepOffset = 0;
+  private lastFeetY: number | null = null;
+  private lastTime: number | null = null;
 
   constructor(
     private readonly container: HTMLElement,
@@ -45,9 +53,10 @@ export class GameRenderer {
   /** `alpha` ∈ [0, 1): how far we are between the previous and current tick. */
   render(alpha: number, time: number): void {
     const { player } = this.world;
+    const feetY = THREE.MathUtils.lerp(player.previousPosition.y, player.position.y, alpha);
     this.eye.set(
       THREE.MathUtils.lerp(player.previousPosition.x, player.position.x, alpha),
-      THREE.MathUtils.lerp(player.previousPosition.y, player.position.y, alpha) + player.eyeHeight,
+      feetY + player.eyeHeight + this.smoothSteps(feetY, time, player.grounded),
       THREE.MathUtils.lerp(player.previousPosition.z, player.position.z, alpha),
     );
     this.camera.position.copy(this.eye);
@@ -55,6 +64,22 @@ export class GameRenderer {
 
     this.levelView.update(alpha, time, this.world.targetId);
     this.renderer.render(this.scene, this.camera);
+  }
+
+  /**
+   * The logic moves the feet up or down a whole step in one tick. While on the
+   * ground, the camera absorbs those hops into an offset that eases back to
+   * zero, so climbing stairs feels like a slope instead of a staircase of jolts.
+   * Purely visual: the simulation never sees it.
+   */
+  private smoothSteps(feetY: number, time: number, grounded: boolean): number {
+    const dt = this.lastTime === null ? 0 : Math.min(Math.max(time - this.lastTime, 0), 0.1);
+    this.lastTime = time;
+    if (this.lastFeetY !== null && grounded) this.stepOffset -= feetY - this.lastFeetY;
+    this.lastFeetY = feetY;
+    this.stepOffset *= Math.exp(-STEP_SMOOTHING_RATE * dt);
+    if (Math.abs(this.stepOffset) > STEP_SMOOTHING_MAX) this.stepOffset = 0; // a teleport, not a step
+    return this.stepOffset;
   }
 
   dispose(): void {

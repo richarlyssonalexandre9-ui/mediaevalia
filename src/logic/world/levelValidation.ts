@@ -30,11 +30,18 @@ export const validateLevel = (level: LevelDefinition, registry: InspectableRegis
 
   const tagged = new Set<string>();
   level.solids.forEach((solid, index) => {
+    if (solid.rotation && solid.collide !== false) {
+      errors.push(`Solid #${index} has a rotation but collides: colliders must stay axis-aligned (set collide: false).`);
+    }
+    if (solid.axis && solid.axis !== 'y' && solid.shape !== 'cylinder' && solid.shape !== 'cone') {
+      errors.push(`Solid #${index}: "axis" only applies to cylinders and cones.`);
+    }
     if (solid.inspectableId === undefined) return;
     tagged.add(solid.inspectableId);
-    if (!level.interactables.some((i) => i.id === solid.inspectableId)) {
+    // Tagging a solid with a door's ID is allowed too (e.g. a bar across a locked door).
+    if (!placed.has(solid.inspectableId)) {
       errors.push(
-        `Solid #${index} is tagged "${solid.inspectableId}" but no interactable with that ID is placed in the level.`,
+        `Solid #${index} is tagged "${solid.inspectableId}" but no interactable or door with that ID is placed in the level.`,
       );
     }
   });

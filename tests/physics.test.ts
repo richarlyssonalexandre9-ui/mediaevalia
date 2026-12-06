@@ -54,4 +54,66 @@ describe('player physics', () => {
     expect(world.player.position.x).toBeCloseTo(before.x, 5);
     expect(world.player.position.z).toBeCloseTo(before.z, 5);
   });
+
+  describe('stairs', () => {
+    // 12 steps of 0.25 m rise and 0.25 m run going up toward -Z, from z = -1.
+    const stairs = Array.from({ length: 12 }, (_, i) =>
+      slab([-1, 0, -1.25 - 0.25 * i], [1, 0.25 * (i + 1), -1 - 0.25 * i], 'wood_dark'),
+    );
+    const top = slab([-1, 0, -5], [1, 3, -4], 'wood_floor');
+    const stairLevel = () => boxRoom({ solids: [...boxRoom().solids, ...stairs, top] });
+
+    it('climbs steps up to the step height by walking', () => {
+      const world = new GameWorld(stairLevel(), noInspectables);
+      run(world, 0.3);
+      run(world, 4, { moveForward: 1 }); // yaw 0 faces -Z, up the stairs
+      expect(world.player.position.z).toBeLessThan(-4);
+      expect(world.player.position.y).toBeCloseTo(3, 3);
+      expect(world.player.grounded).toBe(true);
+    });
+
+    it('walks down without leaving the ground on each step', () => {
+      const world = new GameWorld(
+        boxRoom({ solids: [...boxRoom().solids, ...stairs, top], spawn: { position: { x: 0, y: 3, z: -4.5 }, yaw: Math.PI } }),
+        noInspectables,
+      );
+      run(world, 0.3);
+      let airborneTicks = 0;
+      run(world, 3, () => {
+        if (!world.player.grounded) airborneTicks++;
+        return { moveForward: 1 };
+      });
+      expect(world.player.position.y).toBeCloseTo(0, 3);
+      expect(airborneTicks).toBe(0);
+    });
+
+    it('does not climb obstacles taller than the step height', () => {
+      const world = new GameWorld(
+        boxRoom({ solids: [...boxRoom().solids, slab([-1, 0, -2], [1, 0.4, -1], 'wood_dark')] }),
+        noInspectables,
+      );
+      run(world, 0.3);
+      run(world, 2, { moveForward: 1 });
+      expect(world.player.position.y).toBeCloseTo(0, 3);
+      expect(world.player.position.z).toBeGreaterThan(-0.75);
+    });
+
+    it('does not step up while airborne', () => {
+      const world = new GameWorld(
+        boxRoom({
+          solids: [...boxRoom().solids, slab([-1, 0, -2], [1, 0.25, -1], 'wood_dark')],
+          // Falling with the feet below the step top, pushing into the step.
+          spawn: { position: { x: 0, y: 0.2, z: -0.695 }, yaw: 0 },
+        }),
+        noInspectables,
+      );
+      run(world, 6 / 60, { moveForward: 1 });
+      expect(world.player.grounded).toBe(false);
+      expect(world.player.position.y).toBeLessThan(0.25);
+      expect(world.player.position.z).toBeCloseTo(-0.7, 3); // blocked by the step, not lifted onto it
+
+      run(world, 0.5, { moveForward: 1 }); // once on the floor, it climbs
+      expect(world.player.position.y).toBeCloseTo(0.25, 3);
+    });
+  });
 });

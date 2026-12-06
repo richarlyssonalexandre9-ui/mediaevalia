@@ -1,12 +1,12 @@
 import { Game } from './app/Game';
-import { tavernUpstairsInspectables } from './data/inspectables/tavernUpstairs';
-import { tavernUpstairs } from './data/levels/tavernUpstairs';
+import { tavernInspectables } from './data/inspectables/tavern';
+import { tavern } from './data/levels/tavern';
 import './ui/styles.css';
 
 const container = document.getElementById('app');
 if (!container) throw new Error('#app container missing');
 
-const game = new Game(container, tavernUpstairs, tavernUpstairsInspectables);
+const game = new Game(container, tavern, tavernInspectables);
 game.start();
 
 if (import.meta.env.DEV) {

@@ -36,20 +36,25 @@ export type MaterialKey =
   | 'stone'
   | 'linen'
   | 'wool_red'
-  | 'rug'
   | 'iron'
   | 'brass'
   | 'ceramic'
   | 'wax'
   | 'flame'
-  | 'paper'
   | 'parchment'
-  | 'painting'
   | 'glass'
   | 'night_sky'
-  | 'lavender';
+  | 'lavender'
+  | 'rushes'
+  | 'tapestry'
+  | 'wool_green'
+  | 'bone'
+  | 'pewter'
+  | 'bottle_glass'
+  | 'ember'
+  | 'wisp';
 
-export type SolidShape = 'box' | 'cylinder' | 'sphere';
+export type SolidShape = 'box' | 'cylinder' | 'cone' | 'sphere';
 
 /**
  * A piece of static geometry. It is drawn by the render layer and, unless
@@ -60,6 +65,17 @@ export type SolidShape = 'box' | 'cylinder' | 'sphere';
 export interface SolidDef extends BoxSpec {
   material: MaterialKey;
   shape?: SolidShape;
+  /**
+   * Long axis of a cylinder or cone (default 'y', standing up). Use 'x'/'z' for
+   * barrels and logs lying down; `size` is still the world-space box, so the
+   * collider stays exact.
+   */
+  axis?: 'x' | 'y' | 'z';
+  /**
+   * Visual-only rotation in radians, applied in Y-X-Z order (yaw first).
+   * Only allowed together with `collide: false` — colliders never rotate.
+   */
+  rotation?: Vec3;
   /** Defaults to true. Set to false for decoration (rugs, trims, flames...). */
   collide?: boolean;
   /** Defaults to true. Set to false for emissive or transparent pieces. */
@@ -127,6 +143,18 @@ export type LightDef =
       groundColor: number;
       intensity: number;
     };
+
+/**
+ * A part of a level (one floor, a staircase...). Sections are merged into a
+ * single LevelDefinition with `buildLevel()` from `data/levelBuilder.ts`.
+ */
+export interface LevelSection {
+  solids?: SolidDef[];
+  blockers?: BoxSpec[];
+  doors?: DoorDef[];
+  interactables?: InteractableDef[];
+  lights?: LightDef[];
+}
 
 export interface LevelDefinition {
   id: string;

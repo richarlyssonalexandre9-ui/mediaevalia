@@ -4,7 +4,7 @@ import { TICK_SECONDS } from '../src/logic/constants';
 import { type TickInput, emptyTickInput } from '../src/logic/input';
 import type { GameWorld } from '../src/logic/world/GameWorld';
 
-/** A closed 10 m × 10 m box room with a floor at y = 0. */
+/** A closed 10 m × 10 m box room with a floor at y = 0 and 5 m walls. */
 export const boxRoom = (overrides: Partial<LevelDefinition> = {}): LevelDefinition => ({
   id: 'test_room',
   name: 'Test room',
@@ -12,10 +12,10 @@ export const boxRoom = (overrides: Partial<LevelDefinition> = {}): LevelDefiniti
   background: 0,
   solids: [
     slab([-5, -0.5, -5], [5, 0, 5], 'wood_floor'),
-    slab([-5, 0, -5.2], [5, 3, -5], 'plaster'),
-    slab([-5, 0, 5], [5, 3, 5.2], 'plaster'),
-    slab([-5.2, 0, -5], [-5, 3, 5], 'plaster'),
-    slab([5, 0, -5], [5.2, 3, 5], 'plaster'),
+    slab([-5, 0, -5.2], [5, 5, -5], 'plaster'),
+    slab([-5, 0, 5], [5, 5, 5.2], 'plaster'),
+    slab([-5.2, 0, -5], [-5, 5, 5], 'plaster'),
+    slab([5, 0, -5], [5.2, 5, 5], 'plaster'),
   ],
   blockers: [],
   doors: [],

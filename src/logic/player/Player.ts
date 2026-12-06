@@ -80,18 +80,35 @@ export class Player implements PlayerView, Body {
     this.velocity.x = approach(this.velocity.x, wishX * speed, acceleration);
     this.velocity.z = approach(this.velocity.z, wishZ * speed, acceleration);
 
-    if (!frozen && input.jump && this.grounded) this.velocity.y = PLAYER.jumpSpeed;
+    const wasGrounded = this.grounded;
+    const jumped = !frozen && input.jump && wasGrounded;
+    if (jumped) this.velocity.y = PLAYER.jumpSpeed;
     this.velocity.y = Math.max(-PLAYER.maxFallSpeed, this.velocity.y - PLAYER.gravity * dt);
 
-    const result = physics.moveBody(this, {
-      x: this.velocity.x * dt,
-      y: this.velocity.y * dt,
-      z: this.velocity.z * dt,
-    });
+    const result = physics.moveBody(
+      this,
+      { x: this.velocity.x * dt, y: this.velocity.y * dt, z: this.velocity.z * dt },
+      { stepHeight: wasGrounded && !jumped ? PLAYER.stepHeight : 0 },
+    );
 
     if (result.blockedX) this.velocity.x = 0;
     if (result.blockedZ) this.velocity.z = 0;
     if (result.blockedY) this.velocity.y = 0;
     this.grounded = result.landed;
+
+    // Walking down stairs: stay glued to the next step instead of hopping off it.
+    if (wasGrounded && !jumped && !this.grounded) this.snapDown(physics);
+  }
+
+  /** Drops onto ground at most one step below, or leaves the body where it was. */
+  private snapDown(physics: PhysicsWorld): void {
+    const before = copyVec3(this.position);
+    const probe = physics.moveBody(this, { x: 0, y: -PLAYER.stepHeight, z: 0 });
+    if (probe.landed) {
+      this.grounded = true;
+      this.velocity.y = 0;
+    } else {
+      setVec3(this.position, before);
+    }
   }
 }

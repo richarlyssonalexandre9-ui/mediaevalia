@@ -24,15 +24,12 @@ export const createMaterialLibrary = (): Record<MaterialKey, MaterialEntry> => (
   stone: { material: standard({ map: tex.makeTexture(6, tex.stone), roughness: 0.95 }), tileSize: 1.2 },
   linen: { material: standard({ map: tex.makeTexture(7, tex.cloth('#d8cdb4')), roughness: 1 }), tileSize: 0.5 },
   wool_red: { material: standard({ map: tex.makeTexture(8, tex.cloth('#7d2622')), roughness: 1 }), tileSize: 0.5 },
-  rug: { material: standard({ map: tex.makeTexture(9, tex.rug, 256, false), roughness: 1 }), tileSize: null },
   iron: { material: standard({ color: 0x2b2b2e, metalness: 0.8, roughness: 0.55 }), tileSize: null },
   brass: { material: standard({ color: 0xb08a3c, metalness: 0.9, roughness: 0.35 }), tileSize: null },
   ceramic: { material: standard({ color: 0xd9d2c2, roughness: 0.4 }), tileSize: null },
   wax: { material: standard({ color: 0xeee3c4, roughness: 0.6, emissive: 0x3a2008, emissiveIntensity: 0.6 }), tileSize: null },
   flame: { material: new THREE.MeshBasicMaterial({ color: 0xffd27a }), tileSize: null },
-  paper: { material: standard({ color: 0xece4d0 }), tileSize: null },
   parchment: { material: standard({ map: tex.makeTexture(10, tex.parchment, 256, false) }), tileSize: null },
-  painting: { material: standard({ map: tex.makeTexture(11, tex.painting, 256, false), roughness: 0.7 }), tileSize: null },
   glass: {
     material: new THREE.MeshStandardMaterial({
       color: 0x9fb6c8,
@@ -46,6 +43,35 @@ export const createMaterialLibrary = (): Record<MaterialKey, MaterialEntry> => (
   },
   night_sky: { material: new THREE.MeshBasicMaterial({ map: tex.makeTexture(12, tex.nightSky, 1024, false) }), tileSize: null },
   lavender: { material: standard({ map: tex.makeTexture(13, tex.lavender), roughness: 1 }), tileSize: 0.3 },
+  rushes: { material: standard({ map: tex.makeTexture(9, tex.rushes), roughness: 1 }), tileSize: 0.6 },
+  tapestry: {
+    material: standard({
+      map: tex.makeTexture(11, tex.tapestry(), 512, false),
+      emissiveMap: tex.makeTexture(11, tex.tapestry(true), 256, false),
+      emissive: 0xffffff,
+      emissiveIntensity: 0.9,
+      roughness: 1,
+    }),
+    tileSize: null,
+  },
+  wool_green: { material: standard({ map: tex.makeTexture(14, tex.cloth('#34492c')), roughness: 1 }), tileSize: 0.5 },
+  bone: { material: standard({ color: 0xd8ccae, roughness: 0.7 }), tileSize: null },
+  pewter: { material: standard({ color: 0x8a8c8e, metalness: 0.7, roughness: 0.45 }), tileSize: null },
+  bottle_glass: {
+    material: new THREE.MeshStandardMaterial({
+      color: 0x2f5a3a,
+      roughness: 0.15,
+      metalness: 0.1,
+      transparent: true,
+      opacity: 0.75,
+    }),
+    tileSize: null,
+  },
+  ember: {
+    material: standard({ map: tex.makeTexture(15, tex.ember), emissiveMap: tex.makeTexture(15, tex.ember), emissive: 0xffffff, emissiveIntensity: 1.4 }),
+    tileSize: 0.5,
+  },
+  wisp: { material: new THREE.MeshBasicMaterial({ color: 0xb8fff0 }), tileSize: null },
 });
 
 /**

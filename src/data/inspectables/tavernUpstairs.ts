@@ -5,13 +5,14 @@
  * place objects by referencing these IDs; saves and quest flags will refer to
  * them too, so never rename an ID once it is in use — add a new one instead.
  *
- * All player-facing text is English. These texts are placeholders for the
- * opening of the story and can be rewritten freely (IDs stay).
+ * All player-facing text is English, in the voice of a medieval high-fantasy
+ * world (see "Cenário e tom" in CLAUDE.md). The story beats are placeholders
+ * and can be rewritten freely (IDs stay).
  */
 import type { InspectableDef } from '../schema';
 
 export const tavernUpstairsInspectables: InspectableDef[] = [
-  // ------------------------------------------------------------ Room II
+  // ------------------------------------------------------------ the player's room
   {
     id: 'tavern_room.bed',
     name: 'Bed',
@@ -26,31 +27,37 @@ export const tavernUpstairsInspectables: InspectableDef[] = [
     name: 'Travel Chest',
     text: [
       'Your travel chest, iron-banded and scuffed from three weeks on the road.',
-      'Inside: a spare shirt, a whetstone, and an oilcloth bundle. You do not need to unwrap it to know the map is still there.',
+      "Inside: a spare shirt, a whetstone, and an oilcloth bundle. Even through the cloth you can feel the map's faint warmth, like a stone left in the sun.",
     ],
-    repeatText: ['The oilcloth bundle has not moved. Good.'],
+    repeatText: ['The bundle is still warm. Maps are not supposed to be warm.'],
   },
   {
-    id: 'tavern_room.wardrobe',
-    name: 'Wardrobe',
+    id: 'tavern_room.coffer',
+    name: 'Linen Chest',
     text: [
-      'A tall oak wardrobe. One door sticks; the other swings open on a smell of cedar and old wool.',
-      'Empty, apart from a single bent hanger.',
+      "The inn's linen chest, carved with running hounds. Spare blankets, and a sprig of rowan tucked into one corner.",
+      'Rowan keeps the night-hags off a sleeper\'s chest. Or so the grandmothers say.',
     ],
   },
   {
-    id: 'tavern_room.washstand',
-    name: 'Washstand',
+    id: 'tavern_room.cloak',
+    name: 'Cloak',
+    text: ['Your travelling cloak hangs from a peg, still damp at the hem from the river crossing. It smells of rain and horse.'],
+  },
+  {
+    id: 'tavern_room.basin',
+    name: 'Basin and Ewer',
     text: [
-      'A chipped ceramic basin and a pitcher of water gone cold overnight.',
-      'Your reflection in the water looks more tired than you feel.',
+      'A clay basin on a three-legged stool, and an ewer of water gone cold overnight.',
+      'Your reflection looks more tired than you feel. For a moment, it blinks a little after you do.',
     ],
+    repeatText: ['Your reflection blinks when you do. Exactly when you do. You are almost sure.'],
   },
   {
     id: 'tavern_room.window',
     name: 'Window',
     text: [
-      'Rooftops crowd beneath a pale moon. Somewhere below, a dog barks, then thinks better of it.',
+      'Rooftops crowd beneath the twin moons: one pale and full, the other small and red as an ember.',
       'Frost has crept into the corners of the leaded panes.',
     ],
   },
@@ -58,13 +65,13 @@ export const tavernUpstairsInspectables: InspectableDef[] = [
     id: 'tavern_room.candle',
     name: 'Candle',
     text: ['A tallow candle, burned halfway down.', 'You do not remember lighting it.'],
-    repeatText: ['The flame leans toward the door, as if it were listening.'],
+    repeatText: ['The flame burns blue at its heart and leans toward the door, as if it were listening.'],
   },
   {
     id: 'tavern_room.letter',
     name: 'Letter',
     text: [
-      'A folded letter, sealed with grey wax. Your name is written on the front in a careful, unfamiliar hand.',
+      'A folded letter, sealed with grey wax pressed with a rune you do not recognise. Your name is written on the front in a careful, unfamiliar hand.',
       '"The map stays with you. When the bells ring twelve, come down to the common room and ask for Maren. Trust no one who asks for it by name."',
       'It is not signed.',
     ],
@@ -73,41 +80,43 @@ export const tavernUpstairsInspectables: InspectableDef[] = [
   {
     id: 'tavern_room.door',
     name: 'Door',
-    text: ['A heavy plank door with an iron latch. It opens onto the upstairs hallway.'],
+    text: ['A heavy plank door with an iron latch. A stag is painted on the hallway side, faded to the colour of old blood.'],
   },
 
-  // ------------------------------------------------------------ Hallway
+  // ------------------------------------------------------------ upstairs hallway
   {
     id: 'tavern_hall.door_room_1',
     name: 'Door',
-    text: ['Locked. Behind it, someone snores like a saw going through wet timber.'],
+    text: ['Locked. A boar is painted on the planks. Behind it, someone snores like a saw going through wet timber.'],
   },
   {
     id: 'tavern_hall.door_room_3',
     name: 'Door',
-    text: ['Locked. A brass numeral III hangs crooked from a single nail. The room beyond is silent.'],
+    text: ['Locked. The owl painted on this door has had its eyes scratched out. The room beyond is silent.'],
   },
   {
     id: 'tavern_hall.door_room_4',
     name: 'Door',
-    text: ['Locked. Lavender oil and the soft scratch of a quill: someone inside is writing by candlelight.'],
-    repeatText: ['The scratching stopped when you tried the handle. It has not started again.'],
+    text: [
+      'Locked. A white swan is painted on the planks. Lavender oil and the soft scratch of a quill: someone inside is writing by candlelight.',
+    ],
+    repeatText: ['The scratching stopped when you tried the latch. It has not started again.'],
   },
   {
     id: 'tavern_hall.notice',
-    name: 'Notice',
+    name: 'House Rules',
     text: [
       'HOUSE RULES OF THE CROOKED LANTERN',
-      'No blades drawn under this roof. No fires in the rooms. No credit — no exceptions — no, not even for you.',
-      'Rooms are paid by the night. Breakfast is paid by the plate.',
+      'No blades drawn and no spells cast under this roof. Familiars sleep in the stable. Dwarves pay for the benches they break.',
+      'Rooms by the night, coin in advance. No credit — not even for heroes.',
     ],
   },
   {
-    id: 'tavern_hall.painting',
-    name: 'Painting',
+    id: 'tavern_hall.tapestry',
+    name: 'Tapestry',
     text: [
-      'A small oil painting of a lighthouse on a black cliff.',
-      'The paint is cracked with age, but the lamp at the top has been retouched recently. It is brighter than anything else in the picture.',
+      'A faded tapestry: a lighthouse on a black cliff, with a dragon coiled around its tower like a cat around a hearth.',
+      'Most of the threads are dull with age, but the lamp at the top of the tower has been re-stitched in new gold. It glints even where no light falls on it.',
     ],
   },
   {
@@ -119,8 +128,8 @@ export const tavernUpstairsInspectables: InspectableDef[] = [
     id: 'tavern_hall.stairs',
     name: 'Stairs',
     text: [
-      'The stairs creak down toward the common room. Firelight, a fiddle and the low tide of voices rise to meet you.',
-      'Not yet. Whatever is waiting downstairs can wait a moment longer.',
+      'The stairs creak down to the common room. No fiddle, no voices — only the slow crackle of a fire.',
+      'Too quiet, for a tavern at midnight.',
     ],
   },
 ];
