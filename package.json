@@ -1,0 +1,25 @@
+{
+  "name": "mediaevalia",
+  "private": true,
+  "version": "0.1.0",
+  "description": "First-person narrative fantasy RPG built with three.js",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run typecheck && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.logic.json",
+    "lint:arch": "node scripts/check-architecture.mjs",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm run lint:arch && npm run test"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,187 @@
+:root {
+  --ink: #f1e6cc;
+  --ink-dim: #b9aa86;
+  --panel: rgba(18, 12, 8, 0.86);
+  --edge: #8a6a3a;
+  --serif: 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  color: var(--ink);
+  font-family: var(--serif);
+}
+
+.game-canvas {
+  display: block;
+}
+
+.hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.hud kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 0.05em 0.4em;
+  border: 1px solid var(--edge);
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.45);
+  font-family: var(--serif);
+  font-size: 0.85em;
+  text-align: center;
+}
+
+.hud-crosshair {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  border-radius: 50%;
+  background: rgba(241, 230, 204, 0.55);
+  transition: transform 120ms ease, background 120ms ease;
+}
+
+.hud-crosshair.active {
+  transform: scale(1.8);
+  background: rgba(255, 214, 140, 0.95);
+}
+
+.hud-crosshair.hidden {
+  opacity: 0;
+}
+
+.hud-prompt {
+  position: absolute;
+  top: calc(50% + 28px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 18px;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 3px #000;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.hud-prompt.visible {
+  opacity: 1;
+}
+
+.hud-inspect {
+  position: absolute;
+  left: 50%;
+  bottom: 8vh;
+  width: min(640px, 90vw);
+  transform: translateX(-50%);
+  padding: 20px 28px 14px;
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  background: var(--panel);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+.hud-inspect.visible {
+  opacity: 1;
+}
+
+.hud-inspect-title {
+  margin: 0 0 10px;
+  font-size: 22px;
+  font-weight: normal;
+  font-variant: small-caps;
+  letter-spacing: 0.06em;
+  color: #e8c98a;
+}
+
+.hud-inspect-body p {
+  margin: 0 0 10px;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.hud-inspect-hint {
+  margin: 6px 0 0;
+  text-align: right;
+  font-size: 13px;
+  color: var(--ink-dim);
+}
+
+.hud-overlay {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: radial-gradient(ellipse at center, rgba(20, 12, 6, 0.55), rgba(0, 0, 0, 0.88));
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.hud-overlay.visible {
+  display: flex;
+}
+
+.hud-title {
+  margin: 0;
+  font-size: clamp(40px, 7vw, 76px);
+  font-weight: normal;
+  letter-spacing: 0.08em;
+  color: #e8c98a;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+}
+
+.hud-subtitle {
+  margin: 0 0 24px;
+  font-style: italic;
+  color: var(--ink-dim);
+}
+
+.hud-overlay-action {
+  margin: 0 0 20px;
+  font-size: 20px;
+  animation: pulse 2.4s ease-in-out infinite;
+}
+
+.hud-controls {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 6px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+  color: var(--ink-dim);
+}
+
+.hud-controls li {
+  display: contents;
+}
+
+.hud-controls kbd {
+  justify-self: end;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
