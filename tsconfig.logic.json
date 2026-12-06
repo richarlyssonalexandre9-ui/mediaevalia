@@ -1,0 +1,9 @@
+{
+  "//": "Compiles src/logic and src/data WITHOUT the DOM lib: any use of window/document/three there fails here.",
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2022"],
+    "types": []
+  },
+  "include": ["src/logic", "src/data"]
+}
