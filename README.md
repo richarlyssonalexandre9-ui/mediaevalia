@@ -3,6 +3,8 @@
 A first-person, narrative fantasy RPG built with [three.js](https://threejs.org/), TypeScript and Vite.
 Keyboard and mouse only. The game is in English.
 
+**Play:** https://richarlyssonalexandre9-ui.github.io/mediaevalia/ (deployed from `main` by GitHub Actions).
+
 The first (and, for now, only) location is the upstairs of **The Crooked Lantern** tavern: the
 player's rented room and the hallway outside its door.
 

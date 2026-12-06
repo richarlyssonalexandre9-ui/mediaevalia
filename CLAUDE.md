@@ -37,7 +37,17 @@ npm run test       # só os testes (Vitest, ambiente node, sem navegador)
 npm run lint:arch  # só a checagem de dependências entre camadas
 ```
 
-Em `npm run dev`, o objeto `window.game` fica exposto no console (`game.world`, `game.renderer`) para depuração.
+Em `npm run dev`, o objeto `window.game` fica exposto no console (`game.world`, `game.renderer`) para depuração (não existe no build de produção).
+
+## Publicação (GitHub Pages)
+
+- O jogo é publicado em **https://richarlyssonalexandre9-ui.github.io/mediaevalia/** pelo workflow `.github/workflows/deploy.yml`.
+- A cada push no `main`: `npm ci` → `npm run check` → `vite build` → publica `dist/`. Em pull requests para o `main` roda só o build/checks (não publica).
+- No repositório, **Settings → Pages → Source** deve estar em **GitHub Actions**.
+- O site fica numa subpasta (`/mediaevalia/`), por isso:
+  - mantenha `base: './'` em `vite.config.ts`;
+  - nunca use caminhos absolutos para arquivos (`/assets/...`); importe-os pelo código (Vite resolve) ou use caminhos relativos;
+  - o jogo precisa continuar 100% estático (sem servidor, sem rotas no backend).
 
 ## Arquitetura: lógica separada da renderização
 
